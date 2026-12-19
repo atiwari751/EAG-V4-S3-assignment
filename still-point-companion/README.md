@@ -1,0 +1,52 @@
+# Still Point Companion
+
+An unpacked Chrome extension for one person. The original Still Point Agent is separate. No calendar, build step, backend or package installation.
+
+## First run on this Mac
+
+1. Open `chrome://extensions` in Chrome, enable **Developer mode**, choose **Load unpacked**, and select the **still-point-companion** directory containing manifest.json. Pin **Still Point • Companion**. Disable the old version during testing to avoid overlapping reminders.
+2. Click the toolbar icon on an ordinary web page to lower the watch. Click again, press Escape on the page or use × to retract it. Chrome-internal pages open Journal instead. Gemini reads the private, Git-ignored gemini-key.txt from this folder. Reload after replacing the file. The default is [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite). Use a model supporting structured JSON and Google Search. Requests can cost money. Keep the folder private. Anyone with a copy can read the key.
+3. Optional **Allow page access** enables cross-tab reading and scroll capture/restoration. Leave it off to limit access to pages granted through the toolbar. Optional attention checks show a ? on the extension icon. Pin it to see badges.
+4. Start a session on the page you want to keep. Use **Desk → + Current page** for each additional page. Only these URLs are kept. The most recently added is your Return target.
+
+## Gmail authorization
+
+The two Gmail tools use the actual [Gmail API](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list) via [Chrome Identity](https://developer.chrome.com/docs/extensions/how-to/integrate/oauth). No Gmail password, OAuth client secret or refresh token goes into the project.
+
+1. Load the extension first. Copy the extension ID shown under **Settings → Gmail**. Keep the directory in place so the unpacked ID stays the same.
+2. In [Google Cloud Console](https://console.cloud.google.com/apis/library/gmail.googleapis.com), create or select a project and enable Gmail API.
+3. In **Google Auth Platform**, complete Branding and Audience. For a personal external app in Testing, add the Google account you use in Chrome to Test users. Add `https://www.googleapis.com/auth/gmail.readonly` under Data Access.
+4. Under [Clients](https://console.cloud.google.com/auth/clients), create an OAuth client of type **Chrome Extension** using that extension ID. Copy its client ID ending in `.apps.googleusercontent.com`.
+5. In Terminal run these commands, replacing the example client ID with yours. The helper only adds the client ID and read-only scope to this extension's manifest.
+
+```sh
+cd "/Users/adityatiwari/EAG V4/Session 3/still-point-companion"
+"/Applications/ChatGPT.app/Contents/Resources/node" configure-gmail.mjs "YOUR_CLIENT_ID.apps.googleusercontent.com"
+```
+
+6. Reload the extension at `chrome://extensions`, reopen Settings, choose **Connect Gmail** and approve the read-only grant. Use a signed-in Chrome profile. If blocked, check that the test user, Chrome account and client extension ID match. If access expires, disconnect and reconnect. To revoke the grant completely, use [Google Account connections](https://myaccount.google.com/connections).
+
+## Try these flows
+
+- **Desk & math** — Ask “Calculate exp(0)+exp(1)+exp(1)+exp(2)+exp(3)+exp(5). Then use a second calculation to divide the result by 6.” Expand Agent activity and each step. The agent chooses its own calls. Each model turn receives the complete earlier questions, responses, calls and results for that errand.
+- **Web & math** — With a public intention, ask “Find the official PyTorch scaled dot product attention documentation and give me the source.” Search uses [Gemini Google Search grounding](https://ai.google.dev/gemini-api/docs/google-search). Follow the source links to verify.
+- **Gmail only** — Ask “Search for subject:assignment, then read the newest matching email and give me the notebook link.” Up to five hits. Plain text only, or a snippet for HTML-only messages. No attachment reading, sending or mailbox changes. A source link uses the first Gmail web account.
+- Sending an errand retracts the watch. A check badge signals completion or failure. Reopen for the answer and expandable trace. One errand runs at a time. Activity is kept for the latest errand until you finish or discard. Chrome may suspend work, in which case retry.
+- **Finish** — Write your own note or ask Gemini to draft one from titles, the previous next step and recent errands. Check it before saving. Enter a next step. Save opens **Journal**. Close the work tabs and choose **Restore desk**. Existing matching tabs in this window are reused. Revisiting a saved session updates the same entry on the next save.
+- The timer sets an END badge and lowers the watch on the active web page if Chrome has permission. The optional ? badge offers to fetch, save a detour in Journal and return, or stay. It never blocks navigation. Scroll restoration depends on page access and loading behavior. Forms, live app state, PDF locations and unsaved edits are not captured.
+
+## Data and boundaries
+
+Keep this personal. Settings, page URLs (including query strings), notes, activity and results are stored unencrypted in this Chrome profile. Avoid saving sensitive URLs. Delete journal entries and remove saved links from Journal. Discard clears the active desk, not older saved entries.
+
+Gemini receives the intention, question and tool results. Desk mode can send listed page titles, up to 6,000 characters of rendered page text per read and recent non-mail results. Gmail mode sends matching message metadata and snippets and up to 5,500 characters per read. Web mode only has public search and math. Do not include private data in the intention or web request. Drafting notes includes recent Gmail errands. Optional focus checks send the intention, host and title on supported distraction sites except Gmail. Decline those options if inappropriate.
+
+Seven tools are model-selectable across the three modes. Saving, loading and restoring are three additional user-controlled tools. No raw model output runs as code. The activity view shows action labels, arguments, returned data and errors. The agent stops after nine turns.
+
+## Offline tests
+
+```sh
+node --test tests/*.mjs
+```
+
+Use the same Node executable as above if node is unavailable in Terminal. Tests use sample API responses and require no credentials.

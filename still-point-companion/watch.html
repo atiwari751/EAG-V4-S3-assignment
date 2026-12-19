@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Still Point</title>
+<link rel="stylesheet" href="watch.css">
+<body hidden>
+<div class="watch"><div class="case">
+<div class="lid" aria-hidden="true"><span>SP</span></div>
+<main>
+<header>Still Point</header>
+<button id="close" class="close" aria-label="Close watch">×</button>
+<div id="face">
+<section class="reading">
+<h1 id="phase">Focus session</h1><div id="countdown" role="timer">30:00</div>
+<div id="detail">A little time to think.</div>
+</section>
+<div id="actions">
+<div id="idle"><button class="dial-button " id="plan"><span class="dial-icon" aria-hidden="true">✎</span><span>Intention</span></button><button class="dial-button primary" id="begin"><span class="dial-icon" aria-hidden="true">▸</span><span>Begin</span></button><button class="dial-button " id="browse"><span class="dial-icon" aria-hidden="true">▥</span><span>Journal</span></button></div>
+<div id="working"><button class="dial-button primary" id="askTab"><span class="dial-icon" aria-hidden="true">✧</span><span>Ask</span></button><button class="dial-button " id="deskTab"><span class="dial-icon" aria-hidden="true">▤</span><span>Desk</span></button><button class="dial-button " id="endTab"><span class="dial-icon" aria-hidden="true">✓</span><span>Finish</span></button></div>
+</div>
+<div class="settings">
+<label id="duration"><input id="minutes" form="start" type="number" min="1" max="240" value="30" required> min</label>
+<button id="journal">Journal</button><span class="divider">◆</span><button id="settings">Settings</button>
+</div>
+</div>
+<section id="drawer" hidden>
+<div class="bar"><button id="return" aria-label="Return to dial">‹</button><strong id="caption"></strong><span id="mini"></span></div>
+<div id="error" role="alert"></div>
+<div id="scroll">
+<form id="start" hidden><label>What deserves your attention?<textarea id="goal" maxlength="250" required placeholder="Understand scaled attention…"></textarea></label>
+<div class="row"><button type="button" id="editTime">Duration</button><button class="primary">Begin session</button></div>
+<p class="hint">The current page will be on your desk.</p></form>
+<div id="nudge" hidden><strong id="offer"></strong><button id="fetch">Ask instead</button><button id="later">Save & return</button><button id="dismiss">Stay here</button></div>
+<section id="askPanel">
+<form id="ask">
+<textarea aria-label="Errand" id="question" required maxlength="1300" placeholder="What can I fetch or calculate for you?"></textarea>
+<div class="row"><select id="mode" aria-label="Errand scope"><option value="desk">Desk & math</option><option value="web">Web & math</option><option value="mail">Gmail only</option></select><button class="primary" id="send">Send errand</button></div>
+<p class="hint" id="scope"></p>
+</form>
+<article id="result" hidden>
+<small id="status" role="status"></small><p id="request"></p><div id="answer"></div><div id="sources"></div>
+<button id="another">New errand</button><button id="cancel">Cancel errand</button>
+<details id="activity"><summary>Agent activity</summary><div id="trace"></div></details>
+</article>
+</section>
+<section id="deskPanel" hidden>
+<div class="row"><button id="add" class="primary">+ Current page</button><button id="back">Return to work</button></div>
+<div id="pages"></div><h3>Completed errands</h3><div id="errands"></div>
+</section>
+<section id="endPanel" hidden>
+<button id="prepare">Draft with Gemini</button>
+<label><textarea aria-label="Where you stopped" placeholder="Where you stopped" rows="1" id="summary" maxlength="3500"></textarea></label>
+<label><textarea aria-label="Next step" rows="1" id="next" maxlength="1500" placeholder="Next step…"></textarea></label>
+<div class="row"><button id="extend">Restart timer</button><button class="primary" id="save">Save & finish</button></div>
+<button id="discard" class="quiet">Discard current session</button>
+</section>
+
+</div></section>
+</main></div></div>
+<script type="module" src="watch.js"></script></body></html>

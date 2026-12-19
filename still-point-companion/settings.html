@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Settings · Still Point</title><link rel="stylesheet" href="style.css">
+<body class="book"><header><b>Still Point</b><a href="journal.html">Journal</a></header>
+<main class="narrow"><small>Companion preferences</small><h1>Settings</h1>
+<div id="error" role="alert"></div>
+<article><form id="prefs"><h2>Gemini</h2>
+<p>Gemini reads <code>gemini-key.txt</code> from this extension folder. Keep this private copy off shared drives.</p>
+<label>Model ID<input id="model" required></label>
+<p>Session URLs, tool results and journals stay in this Chrome profile in unencrypted local storage. Requests send your intention, question and tool results to Gemini. Drafting a note sends page titles and recent errands, including mail. Google Search may incur additional charges.</p>
+<label><input type="checkbox" id="nudges"> Offer a quiet ? badge on potential detours. When enabled, YouTube, Reddit, Instagram and X page titles and your intention go to Gemini for relevance checks. Gmail gets a local prompt only.</label>
+<button class="primary">Save settings</button></form></article>
+<article><h2>Reading positions</h2><p>Optional page access lets Still Point read saved web pages for errands and restore scrolling on supported pages. Without it, Chrome limits reading to pages granted through the watch.</p>
+<button id="grant"></button></article>
+<article><h2>Gmail</h2><p>Read-only access for Gmail errands. Search results and selected message text are sent to Gemini. Saved results remain in your journal until deleted.</p>
+<p id="client"></p><button id="connect">Connect Gmail</button></article>
+</main><script type="module" src="settings.js"></script></body></html>

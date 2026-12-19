@@ -1,0 +1,51 @@
+:root{color-scheme:light;--ink:#4f321a;--green:#77441f;--gold:#93622c;--line:#d9ceb9;--paper:#fffaf0;font:14px/1.45 system-ui;color:var(--ink);background:#f6f0e3}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden],#error:empty{display:none!important}
+header,.row,.item,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}
+header{padding:14px 22px;background:#543117;color:#ffefc9;border-bottom:3px double #caa35c}
+header b,small{letter-spacing:.15em;text-transform:uppercase;font-size:11px;font-weight:700}
+header b{font:600 15px Georgia;letter-spacing:.12em}
+header button,header a{color:inherit;background:none;border:none;padding:5px;font-size:12px}
+small{color:var(--gold)}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #c9bda6;background:var(--paper);border-radius:9px;padding:9px 12px}
+button,summary,select{cursor:pointer;font-weight:550}
+button:hover,summary:hover,.selected{background:#e5ddc9;color:#58311c}
+button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--green);border-color:var(--green);color:white}
+.primary:hover{background:#875126;color:white}
+.quiet{border:none;background:none;color:#8a4830;margin-top:12px;font-size:12px}
+a{color:var(--green);text-underline-offset:3px;overflow-wrap:anywhere}
+label{display:block;margin:10px 0;font-weight:550}
+input:not([type=checkbox]),textarea{display:block;width:100%;margin:6px 0;font-weight:400}
+textarea{resize:vertical;min-height:64px}
+.inline{display:flex;align-items:center;gap:6px;margin:0}
+#minutes{width:80px}
+.hint{font-size:12px;color:#625e54;margin:8px 0}
+#error{padding:10px;background:#f8e1bb;color:#773d16;margin-bottom:10px;overflow-wrap:anywhere}
+article{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;overflow-wrap:anywhere}
+p,#answer,pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#request{font-weight:600}
+pre{font-size:12px;max-height:200px;overflow:auto}
+details,.item{padding:10px 0;border-top:1px solid var(--line);margin-top:9px}
+.item button{padding:2px 8px}
+.book main{max-width:1030px;margin:54px auto;padding:0 24px}
+.book .narrow{max-width:700px}
+.narrow article{margin-bottom:20px}
+h1,h2,h3{font-family:Georgia;font-weight:400}
+h1{font-size:clamp(35px,6vw,54px);margin:6px 0 28px}
+h2{font-size:28px;margin:5px 0 20px}
+h3{font-size:19px;margin:22px 0 10px}
+.spread{display:grid;grid-template-columns:1fr 2.4fr;gap:24px}
+aside button{width:100%;background:none;text-align:left;padding:16px;border:none;overflow-wrap:anywhere}
+#sheet{padding:34px;box-shadow:0 8px 30px #5a412710}
+#sheet p{font:18px/1.55 Georgia;margin-top:6px}
+.next{border-left:3px solid #b78c47;padding-left:14px}
+#shelf{margin-top:38px}
+@media(max-width:660px){.spread{grid-template-columns:1fr}}
+
+header{background:linear-gradient(105deg,#412510,#77471f,#462612);border-bottom:4px double #e7be6c}
+header b{font:700 30px "Snell Roundhand","Segoe Script",cursive;letter-spacing:0;text-transform:none}
+.book{background:radial-gradient(ellipse at top,#fff8e4,#f2e2c1);min-height:100vh}
+article,#sheet{border:4px double #bc985e;border-radius:6px;background:linear-gradient(130deg,#fffcf1,#fff4d7);box-shadow:0 5px 16px #63391614}
+.primary{background:linear-gradient(#835530,#59341c);color:#fff0c9}
