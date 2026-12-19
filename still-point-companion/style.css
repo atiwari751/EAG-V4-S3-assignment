@@ -49,3 +49,14 @@ header b{font:700 30px "Snell Roundhand","Segoe Script",cursive;letter-spacing:0
 .book{background:radial-gradient(ellipse at top,#fff8e4,#f2e2c1);min-height:100vh}
 article,#sheet{border:4px double #bc985e;border-radius:6px;background:linear-gradient(130deg,#fffcf1,#fff4d7);box-shadow:0 5px 16px #63391614}
 .primary{background:linear-gradient(#835530,#59341c);color:#fff0c9}
+header span{font:600 12px system-ui;text-transform:uppercase;letter-spacing:.17em}
+#entries{margin:12px 0}
+#entries button{font:18px/1.35 Georgia;border-left:3px solid transparent;border-radius:0}
+#entries .selected{border-color:#965c25;background:#ead1a5}
+#entries span,#count{display:block;font:13px/1.5 system-ui;color:#744c26;margin-top:5px}
+#sheet h2{margin:10px 0 28px;font-size:32px}
+#sheet details{font:16px/1.5 Georgia;border-color:#d6b989}
+#sheet details details{margin-left:14px}
+#sheet .item{border:none;padding:1px 0}
+#sheet .resume{margin-bottom:16px}
+#sheet #shelf{margin-top:9px}

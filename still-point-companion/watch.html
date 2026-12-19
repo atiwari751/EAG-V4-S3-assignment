@@ -7,27 +7,38 @@
 <main>
 <header>Still Point</header>
 <button id="close" class="close" aria-label="Close watch">×</button>
-<div id="face">
+<form id="start" autocomplete="off">
+<label for="goal">Your intention</label>
+<input id="goal" maxlength="250" required placeholder="What deserves your attention?">
+<div class="row"><label><input id="minutes" type="number" min="1" max="240" value="30" required> min</label>
+<button class="primary">Begin session</button></div>
+<label class="consent"><input id="checkEnabled" title="Send the active page title, hostname and up to 4,000 characters of visible text to Gemini when time runs out" type="checkbox" checked> Check page with Gemini at zero</label>
+</form>
+<div id="face" hidden>
 <section class="reading">
 <h1 id="phase">Focus session</h1><div id="countdown" role="timer">30:00</div>
 <div id="detail">A little time to think.</div>
 </section>
+<section id="assessment" hidden aria-live="polite">
+<small>00:00 &nbsp; ◆ &nbsp; Time to pause</small>
+<h2 id="verdict"></h2>
+<div id="explanation"></div>
+<button id="retryCheck" hidden>Check this page</button>
+</section>
 <div id="actions">
-<div id="idle"><button class="dial-button " id="plan"><span class="dial-icon" aria-hidden="true">✎</span><span>Intention</span></button><button class="dial-button primary" id="begin"><span class="dial-icon" aria-hidden="true">▸</span><span>Begin</span></button><button class="dial-button " id="browse"><span class="dial-icon" aria-hidden="true">▥</span><span>Journal</span></button></div>
+<div id="decisions" hidden><button id="pause" class="dial-button"><span aria-hidden="true" class="dial-icon">Ⅱ</span>Break</button><button id="continue" class="dial-button"><span aria-hidden="true" class="dial-icon">▸</span>Continue</button><button id="returnToStart" class="dial-button"><span aria-hidden="true" class="dial-icon">↶</span>Back</button><button id="finish" class="dial-button"><span aria-hidden="true" class="dial-icon">✓</span>Finish</button></div>
+<div id="rest" hidden><button id="resume" class="dial-button"><span aria-hidden="true" class="dial-icon">▸</span>Resume</button><button id="finishBreak" class="dial-button"><span aria-hidden="true" class="dial-icon">✓</span>Finish</button></div>
 <div id="working"><button class="dial-button primary" id="askTab"><span class="dial-icon" aria-hidden="true">✧</span><span>Ask</span></button><button class="dial-button " id="deskTab"><span class="dial-icon" aria-hidden="true">▤</span><span>Desk</span></button><button class="dial-button " id="endTab"><span class="dial-icon" aria-hidden="true">✓</span><span>Finish</span></button></div>
 </div>
-<div class="settings">
-<label id="duration"><input id="minutes" form="start" type="number" min="1" max="240" value="30" required> min</label>
+</div><div class="settings"><button id="askAgain" hidden>Ask</button><span class="divider" id="askDivider" hidden>◆</span>
 <button id="journal">Journal</button><span class="divider">◆</span><button id="settings">Settings</button>
-</div>
 </div>
 <section id="drawer" hidden>
 <div class="bar"><button id="return" aria-label="Return to dial">‹</button><strong id="caption"></strong><span id="mini"></span></div>
 <div id="error" role="alert"></div>
-<div id="scroll">
-<form id="start" hidden><label>What deserves your attention?<textarea id="goal" maxlength="250" required placeholder="Understand scaled attention…"></textarea></label>
-<div class="row"><button type="button" id="editTime">Duration</button><button class="primary">Begin session</button></div>
-<p class="hint">The current page will be on your desk.</p></form>
+<div id="scroll"><section id="problem" hidden><button id="problemSettings">Open settings</button></section>
+<section id="reopen" hidden><p>Your starting page is closed. Reopen it?</p><div class="row"><button id="noReopen">Cancel</button><button id="yesReopen" class="primary">Reopen page</button></div></section>
+<section id="confirmDiscard" hidden><p>Discard unsaved progress? Earlier Journal entries will stay intact.</p><div class="row"><button id="keepEditing">Cancel</button><button id="yesDiscard">Discard</button></div></section>
 <div id="nudge" hidden><strong id="offer"></strong><button id="fetch">Ask instead</button><button id="later">Save & return</button><button id="dismiss">Stay here</button></div>
 <section id="askPanel">
 <form id="ask">
@@ -46,6 +57,7 @@
 <div id="pages"></div><h3>Completed errands</h3><div id="errands"></div>
 </section>
 <section id="endPanel" hidden>
+<div id="busy" hidden>Errand in progress <button id="stopJob">Cancel errand</button></div>
 <button id="prepare">Draft with Gemini</button>
 <label><textarea aria-label="Where you stopped" placeholder="Where you stopped" rows="1" id="summary" maxlength="3500"></textarea></label>
 <label><textarea aria-label="Next step" rows="1" id="next" maxlength="1500" placeholder="Next step…"></textarea></label>

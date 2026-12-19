@@ -169,7 +169,7 @@ button:disabled { opacity: .52; cursor: default; }
 .settings { display: flex; align-items: center; gap: 2cqw; color: #614220; font: 700 3cqw/1 Georgia, serif; }
 
 #face {display:contents}
-#idle,#working{display:flex;gap:3cqw}
+#working{display:flex;gap:3cqw}
 #minutes{width:14cqw;text-align:center}
 .settings button {border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:1cqw}
 .divider{color:#9e6d30;font-size:1.6cqw}
@@ -212,3 +212,30 @@ pre{font-size:3cqw}
 #endPanel{text-align:center}
 #another{margin:2cqw 0}
 #start textarea{min-height:14cqw}
+
+/* Each face shares the brass bezel, crown, lid and footer. */
+main{grid-template-rows:10cqw 25cqw 17cqw 9cqw}
+main.editing{grid-template-rows:10cqw 39cqw 9cqw}
+#start{width:66%;align-self:center;display:grid;gap:2cqw;font:600 3.6cqw Georgia}
+#start>label:first-child{text-transform:uppercase;letter-spacing:.11em;font:600 2.9cqw system-ui;color:#805121}
+#start #goal{width:100%;text-align:center;padding:1.8cqw .6cqw}
+#start .row{justify-content:center;gap:2cqw}
+#start .primary{color:#ffefc9;background:linear-gradient(#87552d,#59341c);font:600 3.6cqw Georgia;border:1px solid #794615;border-radius:1.4cqw;padding:1.6cqw 2cqw;cursor:pointer}
+#start .consent{font:3cqw Georgia;display:flex;align-items:center;justify-content:center;gap:.8cqw}
+#checkEnabled{accent-color:#75411c;margin:0}
+#decisions,#rest{display:flex;align-items:center;gap:2.8cqw}
+#decisions .dial-button{width:14.9cqw;height:14.9cqw;font-size:2.8cqw}
+#decisions .dial-icon{font-size:5.7cqw}
+#assessment{width:73%;align-self:center;display:grid;justify-items:center;gap:1.25cqw}
+#assessment small{font:600 2.8cqw system-ui;letter-spacing:.12em;color:#805121;text-transform:uppercase}
+#assessment h2{font:italic 5.1cqw/1 Georgia;margin:0}
+#explanation{font:3.65cqw/1.17 Georgia;overflow-wrap:anywhere}
+#retryCheck{font:600 3.2cqw Georgia;border:0;background:transparent;text-decoration:underline;color:inherit;cursor:pointer}
+main.expired{grid-template-rows:10cqw 30cqw 16cqw 8cqw;gap:1.6cqw}
+main.expired .settings{align-self:start}
+main.expired header{font-size:7.7cqw}
+main.drawer-open{grid-template-rows:10cqw 47cqw 6cqw}
+main.drawer-open .settings{visibility:hidden}
+#busy{font-size:3.2cqw}
+#start input{font-size:3.5cqw}
+#deskPanel .item a{min-width:0}

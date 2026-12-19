@@ -22,10 +22,10 @@ async function closeWatch(){
 $('close').onclick=closeWatch
 addEventListener('message',e=>{if(e.source===parent&&e.data==='still-point-close-request')closeWatch()})
 addEventListener('keydown',e=>{if(e.key==='Escape')view?panel(''):closeWatch()})
-const sections={ask:'Ask Still Point',desk:'Reading desk',end:'Finish session',start:'Intention',nudge:'A brief detour?'}
+const sections={ask:'Ask Still Point',desk:'Reading desk',end:'Finish session',reopen:'Starting page',confirmDiscard:'Discard session',problem:'Still Point',nudge:'A brief detour?'}
 function panel(name){
   view=name
-  $('face').hidden=!!name
+  dial()
   $('drawer').hidden=!name
   $('caption').textContent=sections[name]||''
   for(const k of Object.keys(sections)){
@@ -34,24 +34,47 @@ function panel(name){
   $('error').textContent=''
   $('scroll').scrollTop=0
   if(name==='ask'&&job?.unread&&!document.hidden)call('read')
-  if(name==='start')$('goal').focus()
   if(name==='ask')showAnswer(!!job)
 }
 $('return').onclick=()=>panel('')
-$('plan').onclick=()=>panel('start')
-$('begin').onclick=()=>{
-  if(!$('goal').value.trim())return panel('start')
-  if($('minutes').reportValidity())$('start').requestSubmit()
+const titles={
+  pending:'Checking your page…',aligned:'On track',possibly_related:'Possibly related',
+  detour:'A brief detour',insufficient_context:'Your call',unavailable:'Your call'
 }
-$('goal').oninput=()=>{$('detail').textContent=$('goal').value||'A little time to think.'}
-$('editTime').onclick=()=>{panel('');$('minutes').focus()}
-$('browse').onclick=()=>$('journal').click()
+function dial(){
+  const phase=desk?.phase||'focus'
+  const expired=phase==='reminder'
+  const resting=phase==='break'||phase==='ready'
+  const main=document.querySelector('main')
+  main.className=view?'drawer-open':!desk?'editing':expired?'expired':''
+  $('start').hidden=!!desk||!!view
+  $('face').hidden=!desk||!!view
+  $('working').hidden=expired||resting
+  $('decisions').hidden=$('assessment').hidden=!expired
+  $('rest').hidden=!resting
+  document.querySelector('.reading').hidden=expired
+  $('askAgain').hidden=$('askDivider').hidden=!expired&&!resting
+  $('askAgain').textContent=job?.unread?'Result':'Ask'
+  if(!desk)return
+  $('phase').textContent=phase==='ready'?'Ready when you are':resting?'Taking a break':'Time remaining'
+  $('detail').textContent=job?.running?'Running your errand…':desk.intention
+  $('detail').title=desk.intention
+  $('askTab').lastElementChild.textContent=job?.running?'Working':job?.unread?'Ready':'Ask'
+  if(expired){
+    const {verdict,explanation,host}=desk.assessment||{verdict:'unavailable'}
+    $('verdict').textContent=titles[verdict]||'Your call'
+    $('explanation').textContent=explanation||'Comparing this page with your intention.'
+    $('explanation').title=host||''
+    $('retryCheck').hidden=verdict!=='unavailable'
+    $('continue').classList.toggle('primary',verdict==='aligned')
+    $('returnToStart').disabled=!desk.origin&&!desk.pages.length
+    $('returnToStart').classList.toggle('primary',verdict==='detour'&&!$('returnToStart').disabled)
+  }
+}
 function tick(){
-  const secs=desk?Math.max(0,Math.ceil((desk.end-Date.now())/1000)):Number($('minutes').value)*60
+  const secs=Math.max(0,Math.ceil(((desk?.end||0)-Date.now())/1000))
   $('countdown').textContent=[Math.floor(secs/60),secs%60].map(n=>String(n).padStart(2,'0')).join(':')
-  $('phase').textContent=desk?secs?'Time remaining':'Time to pause':'Focus session'
-  $('editTime').textContent=$('minutes').value+' min ✎'
-  $('mini').textContent=$('countdown').textContent
+  $('mini').textContent=desk?$('countdown').textContent:''
 }
 function showAnswer(open){
   $('ask').hidden=open
@@ -82,22 +105,23 @@ function displayJob(){
 async function render(){
   const state=await chrome.storage.local.get(['desk','job','notice'])
   const changed=desk?.id!==state.desk?.id
+  const previous=desk?.phase
   desk=state.desk;job=state.job
-  $('idle').hidden=$('duration').hidden=!!desk; $('journal').hidden=!desk;$('working').hidden=!desk
-  $('detail').textContent=job?.running?'Running your errand…':desk?.intention||$('goal').value||'A little time to think.'
-  $('detail').title=desk?.intention||''
-  $('askTab').lastElementChild.textContent=job?.running?'Working':job?.unread?'Ready':'Ask'
+  dial()
   if(changed){
     $('next').value=desk?.next||'';$('summary').value=desk?.summary||''
     panel('')
   }
   tick()
   if(!desk)return
-  if(!view&&state.notice)panel('nudge')
-  if(job?.unread&&!closing&&!document.hidden){
+  if(previous!==desk.phase&&['reminder','ready'].includes(desk.phase)&&view!=='end')panel('')
+  if(!view&&state.notice&&desk.phase==='focus')panel('nudge')
+  if(job?.unread&&desk.phase!=='reminder'&&!closing&&!document.hidden){
     if(!view)panel('ask')
     else if(view==='ask')call('read')
   }
+  $('busy').hidden=!job?.running
+  $('save').disabled=$('prepare').disabled=!!job?.running
   displayJob()
   list($('pages'),desk.pages,p=>call('remove',{url:p.url}))
   errands($('errands'),desk.errands)
@@ -105,8 +129,37 @@ async function render(){
   if(view==='nudge'&&!state.notice)panel('')
   if(state.notice)$('offer').textContent='Need something from '+state.notice.host+'?'
 }
-$('minutes').oninput=tick
-$('start').onsubmit=run(()=>call('start',{intention:$('goal').value,minutes:Number($('minutes').value)}))
+function action(fn){
+  return run(async()=>{
+    try{await fn()}catch(error){
+      if(!view)panel('problem')
+      throw error
+    }
+  })
+}
+$('start').onsubmit=action(()=>call('start',{intention:$('goal').value,minutes:Number($('minutes').value),checkEnabled:$('checkEnabled').checked}))
+$('pause').onclick=action(()=>call('break'))
+$('continue').onclick=$('resume').onclick=action(()=>call('extend'))
+$('retryCheck').onclick=action(()=>call('retry-check'))
+$('finish').onclick=$('finishBreak').onclick=()=>panel('end')
+$('askAgain').onclick=()=>panel('ask')
+$('stopJob').onclick=action(()=>call('cancel'))
+let pendingReturn
+async function returnToPage(type,restart,reopen=false){
+  try{
+    await call(type,{restart,reopen})
+    await closeWatch()
+  }catch(error){
+    if(error.message!=='Starting page closed')throw error
+    pendingReturn={type,restart,from:view}
+    panel('reopen')
+  }
+}
+$('returnToStart').onclick=action(()=>returnToPage('back',true))
+$('back').onclick=action(()=>returnToPage('back',false))
+$('later').onclick=action(()=>returnToPage('later',false))
+$('noReopen').onclick=()=>panel(pendingReturn.from)
+$('yesReopen').onclick=action(()=>returnToPage(pendingReturn.type,pendingReturn.restart,true))
 for(const k of ['desk','ask','end'])$(k+'Tab').onclick=()=>panel(k)
 $('mode').onchange=()=>{$('scope').textContent={desk:'Gemini can read saved pages and recent errand results.',web:'Only public web search and math. Use a public intention and question.',mail:'Gmail results go to Gemini. No web search.'}[$('mode').value]}
 $('mode').onchange()
@@ -115,10 +168,10 @@ $('ask').onsubmit=run(async()=>{
   $('question').value=''
   await closeWatch()
 })
-for(const k of ['add','back','cancel','later','dismiss','extend'])$(k).onclick=run(async()=>{
+for(const k of ['add','cancel','dismiss','extend'])$(k).onclick=run(async()=>{
   await call(k)
   if(k==='extend'||k==='dismiss')panel('')
-  if(k==='back'||k==='later')await closeWatch()
+
 })
 $('fetch').onclick=run(async()=>{panel('ask');showAnswer(false);$('mode').value=$('offer').textContent.includes('mail.google.com')?'mail':'web';$('mode').onchange();$('question').focus();await call('dismiss')})
 $('prepare').onclick=run(async()=>{
@@ -136,9 +189,12 @@ $('save').onclick=run(async()=>{
   await closeWatch()
   $('journal').click()
 })
-$('discard').onclick=run(()=>confirm('Discard unsaved progress?')&&call('discard'))
+$('discard').onclick=()=>panel('confirmDiscard')
+$('keepEditing').onclick=()=>panel('end')
+$('yesDiscard').onclick=action(async()=>{await call('discard');$('goal').value=''})
 $('settings').onclick=()=>chrome.runtime.openOptionsPage()
 $('journal').onclick=()=>chrome.tabs.create({url:chrome.runtime.getURL('journal.html')})
 chrome.storage.onChanged.addListener((_,area)=>{if(area==='local')render()})
 setInterval(tick,1000)
 await render()
+$('problemSettings').onclick=$('settings').onclick

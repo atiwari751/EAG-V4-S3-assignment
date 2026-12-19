@@ -1,25 +1,36 @@
 import {$,el,call,run,list,errands} from './shared.js'
 let selected
+const date=value=>new Date(value).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})
+function section(name,count,open=false){
+  const details=el('details')
+  details.open=open
+  details.append(el('summary',name+' · '+count))
+  return details
+}
 async function show(id){
-  const record=await call('load_session',{id})
-  if(!record)return
   selected=id
-  for(const b of $('entries').children)b.classList.toggle('selected',b.dataset.id===id)
+  const record=await call('load_session',{id})
+  if(!record||id!==selected)return
+  for(const button of $('entries').children)button.classList.toggle('selected',button.dataset.id===id)
   const sheet=$('sheet'),pages=el('div'),tasks=el('div')
-  const restore=el('button','Restore desk & start '+record.minutes+' min','primary')
+  const restore=el('button','Restore desk & resume · '+record.minutes+' min','primary resume')
   restore.onclick=run(async()=>{
     restore.disabled=true
     try{await call('restore_workspace',{id});restore.textContent='Session running · open the watch'}
     catch(e){restore.disabled=false;throw e}
   })
   const del=el('button','Delete entry','quiet')
-  del.onclick=run(async()=>{if(confirm('Delete this journal entry and its saved errands?')){await call('delete',{id});await render()}})
+  del.onclick=run(async()=>{if(confirm('Delete this journal entry and its saved errands?'))await call('delete',{id})})
   list(pages,record.pages)
+  const reading=section('Reading desk',record.pages.length,true)
+  reading.append(pages)
+  const results=section('Completed errands',record.errands.length)
   errands(tasks,record.errands)
-  sheet.replaceChildren(el('small',new Date(record.saved).toLocaleString()+' · Session '+record.visits),
-    el('h2',record.intention),el('small','Where you stopped'),el('p',record.summary||record.pages.find(p=>p.url===record.last)?.title||'No note left.'),
-    el('small','Next step'),el('p',record.next,'next'),restore,
-    el('h3','Reading material · '+record.pages.length),pages,el('h3','Errands · '+record.errands.length),tasks,del)
+  results.append(tasks)
+  const last=record.pages.find(p=>p.url===record.last)
+  sheet.replaceChildren(el('small','Session '+String(record.visits).padStart(2,'0')+' · '+record.minutes+' min intervals'),
+    el('h2',record.intention),el('small','Where you stopped'),el('p',record.summary||last?.title||'No note left.'),
+    el('small','Next step'),el('p',record.next,'next'),restore,reading,results,$('shelf'),del)
 }
 async function render(){
   const {journals={},later=[]}=await chrome.storage.local.get(['journals','later'])
@@ -27,15 +38,20 @@ async function render(){
   $('entries').replaceChildren()
   for(const record of records){
     const button=el('button',record.intention)
+    button.append(el('span',date(record.saved)))
     button.dataset.id=record.id
     button.onclick=run(()=>show(record.id))
     $('entries').append(button)
   }
-  if(records.length)await show(journals[selected]?.id||records[0].id)
-  else $('sheet').replaceChildren(el('h2','Your first page awaits.'),el('p','Open the watch on a web page. Begin a session, add your reading material to Desk, then choose Finish → Save & finish.'))
   $('shelf').hidden=!later.length
-  list($('later'),later,async p=>{await call('forget',{url:p.url});await render()})
+  $('laterCount').textContent='Saved for later · '+later.length
+  list($('later'),later,p=>call('forget',{url:p.url}))
+  $('count').textContent=records.length+' saved intention'+(records.length===1?'':'s')
+  if(records.length)await show(journals[selected]?.id||records[0].id)
+  else $('sheet').replaceChildren(el('h2','Your first page awaits.'),el('p','Begin a session on a web page, add your reading material to Desk, then choose Finish → Save & finish.'),$('shelf'))
 }
 $('settings').onclick=()=>chrome.runtime.openOptionsPage()
-chrome.storage.onChanged.addListener(changes=>{if(changes.journals||changes.later)render()})
+chrome.storage.onChanged.addListener(changes=>{
+  if(changes.journals||changes.later||changes.desk?.newValue?.id!==changes.desk?.oldValue?.id)render()
+})
 await render()

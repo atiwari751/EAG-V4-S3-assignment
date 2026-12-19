@@ -6,8 +6,21 @@ An unpacked Chrome extension for one person. The original Still Point Agent is s
 
 1. Open `chrome://extensions` in Chrome, enable **Developer mode**, choose **Load unpacked**, and select the **still-point-companion** directory containing manifest.json. Pin **Still Point • Companion**. Disable the old version during testing to avoid overlapping reminders.
 2. Click the toolbar icon on an ordinary web page to lower the watch. Click again, press Escape on the page or use × to retract it. Chrome-internal pages open Journal instead. Gemini reads the private, Git-ignored gemini-key.txt from this folder. Reload after replacing the file. The default is [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite). Use a model supporting structured JSON and Google Search. Requests can cost money. Keep the folder private. Anyone with a copy can read the key.
-3. Optional **Allow page access** enables cross-tab reading and scroll capture/restoration. Leave it off to limit access to pages granted through the toolbar. Optional attention checks show a ? on the extension icon. Pin it to see badges.
-4. Start a session on the page you want to keep. Use **Desk → + Current page** for each additional page. Only these URLs are kept. The most recently added is your Return target.
+3. Optional **Allow page access** enables cross-tab reading and scroll capture/restoration. Leave it off to limit access to pages granted through the toolbar. Optional mid-session nudges show a ? on the extension icon. Pin it to see badges.
+4. Start a session on the page you want to keep. Use **Desk → + Current page** for each additional page. Back remembers the page where you began, even when you add or remove desk pages. For entries from the previous version the oldest remaining page is used.
+
+## Timer and attention checks
+
+**Check page with Gemini at zero** is checked when starting a new session. Clear it for timer-only reminders. The setting follows that session when restored. The check sends the intention, title, hostname and up to 4,000 characters of visible page text to Gemini. Forms and editable fields are skipped. Visible content may still be sensitive. Gmail is excluded from automatic page checks. Mid-session nudges are a separate preference.
+
+To see the sliding reminder on other sites, use **Settings → Allow page access**. Without that permission the watch can only descend on pages Chrome allows. If the badge says END, click the toolbar watch on an ordinary web page and use **Check this page** if needed. Chrome-internal tabs cannot display the overlay. Late reminders after sleep skip automatic page reading.
+
+At zero, the watch highlights Continue for an aligned page or Back for a detour. Ambiguous results leave the choice open. Closing the watch leaves the session at zero. Ask and Journal stay available.
+
+- **Break** starts a two-minute pause. Choose Resume or Finish when ready.
+- **Continue** starts another interval here.
+- **Back** returns to the starting page and restarts the timer. Confirm before reopening a closed page.
+- **Finish** opens the editable handoff. Finish is also available before zero. Let an active errand finish or cancel it. Discard requires confirmation.
 
 ## Gmail authorization
 
@@ -39,7 +52,7 @@ cd "/Users/adityatiwari/EAG V4/Session 3/still-point-companion"
 
 Keep this personal. Settings, page URLs (including query strings), notes, activity and results are stored unencrypted in this Chrome profile. Avoid saving sensitive URLs. Delete journal entries and remove saved links from Journal. Discard clears the active desk, not older saved entries.
 
-Gemini receives the intention, question and tool results. Desk mode can send listed page titles, up to 6,000 characters of rendered page text per read and recent non-mail results. Gmail mode sends matching message metadata and snippets and up to 5,500 characters per read. Web mode only has public search and math. Do not include private data in the intention or web request. Drafting notes includes recent Gmail errands. Optional focus checks send the intention, host and title on supported distraction sites except Gmail. Decline those options if inappropriate.
+Gemini receives the intention, question and tool results. Desk mode can send listed page titles, up to 6,000 characters of rendered page text per read and recent non-mail results. Gmail mode sends matching message metadata and snippets and up to 5,500 characters per read. Web mode only has public search and math. Do not include private data in the intention or web request. Drafting notes includes recent Gmail errands. Optional mid-session nudges send the intention, host and title on supported distraction sites except Gmail. Decline those options if inappropriate.
 
 Seven tools are model-selectable across the three modes. Saving, loading and restoring are three additional user-controlled tools. No raw model output runs as code. The activity view shows action labels, arguments, returned data and errors. The agent stops after nine turns.
 

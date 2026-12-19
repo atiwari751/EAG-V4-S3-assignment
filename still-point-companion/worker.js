@@ -1,3 +1,4 @@
+import {interval, expire, startPage, contextForCheck, assess} from './focus.js'
 import {showPocketWatch} from './overlay.js'
 
 async function showWatch(tab,toggle){
@@ -27,8 +28,8 @@ function serial(fn){
 }
 async function badge(){
   const {desk,job,notice}=await db.get(['desk','job','notice'])
-  const text=job?.running?'…':job?.unread?'✓':desk?.end<=now()?'END':notice?'?':desk?'•':''
-  await chrome.action.setBadgeBackgroundColor({color:'#18584c'})
+  const text=job?.running?'…':job?.unread?'✓':desk?.phase==='reminder'?'END':desk?.phase==='ready'?'GO':desk?.phase==='break'?'Ⅱ':notice?'?':desk?'•':''
+  await chrome.action.setBadgeBackgroundColor({color:'#805021'})
   await chrome.action.setBadgeText({text})
 }
 async function active(){
@@ -94,7 +95,9 @@ async function restore(record){
     if((await chrome.tabs.get(t.id)).status==='complete')await restoreScroll(t.id,p)
     pages.push({...p,tabId:t.id})
   }
-  const desk={...record,pages,end:now()+record.minutes*60000}
+  const original=startPage(record)
+  const origin=pages.find(p=>p.url===original?.url)||original
+  const desk=interval({...record,pages,origin,checkEnabled:record.checkEnabled??false},now())
   await db.set({desk,notice:null,job:null})
   await chrome.alarms.create('focus',{when:desk.end})
   const first=pages.find(p=>p.url===record.last)||pages[0]
@@ -154,14 +157,19 @@ async function handle(m){
       const intention=m.intention.trim().slice(0,250)
       if(!intention||!Number.isInteger(m.minutes)||m.minutes<1||m.minutes>240)throw Error('Enter an intention and 1–240 minutes.')
       const tab=await active(),end=now()+m.minutes*60000
-      await db.set({desk:{id:crypto.randomUUID(),intention,minutes:m.minutes,end,pages:web(tab?.url)?[await snapshot(tab)]:[],errands:[],visits:0},job:null,notice:null})
+      const origin=await snapshot(tab)
+      await db.set({desk:{id:crypto.randomUUID(),intention,minutes:m.minutes,end,phase:"focus",checkEnabled:m.checkEnabled!==false,origin,pages:[origin],errands:[],visits:0},job:null,notice:null})
       await chrome.alarms.create('focus',{when:end})
       break
     }
-    case 'extend':
-      desk.end=now()+desk.minutes*60000
-      await db.set({desk})
-      await chrome.alarms.create('focus',{when:desk.end})
+    case 'extend':await restart(desk);break
+    case 'break':
+      if(desk?.phase!=='reminder')throw Error('This reminder is no longer active.')
+      await restart(desk,'break')
+      break
+    case 'retry-check':
+      if(desk?.phase!=='reminder')throw Error('This reminder is no longer active.')
+      await beginCheck(desk,await active())
       break
     case 'add':{
       const page=await snapshot(await active())
@@ -176,10 +184,10 @@ async function handle(m){
     case 'later':{
       const page=await snapshot(await active())
       await db.set({later:[page,...later.filter(p=>p.url!==page.url)],notice:null})
-      await goBack(desk)
+      await goBack(desk,m.reopen)
       break
     }
-    case 'back':await goBack(desk);break
+    case 'back':await goBack(desk,m.reopen,m.restart);break
     case 'forget':await db.set({later:later.filter(p=>p.url!==m.url)});break
     case 'dismiss':checkVersion++;await db.set({notice:null});break
     case 'ask':{
@@ -204,9 +212,10 @@ async function handle(m){
       manual(m.type,{id:desk.id,next:m.next},()=>true)
       const tab=await active()
       const pages=await refresh(desk.pages)
-      const entry={...desk,pages,last:pages.some(p=>p.url===tab?.url)?tab.url:pages[0]?.url,
+      const entry={...desk,assessment:null,phase:"saved",end:null,pages,last:pages.some(p=>p.url===tab?.url)?tab.url:pages[0]?.url,
         visits:desk.visits+1,saved:now(),summary:m.summary,next:m.next}
       journals[desk.id]=entry
+      attention?.abort()
       await db.set({journals,desk:null,job:null,notice:null})
       await chrome.alarms.clear('focus')
       break
@@ -220,29 +229,96 @@ async function handle(m){
       if(desk?.id===m.id)throw Error('Close this session first.')
       delete journals[m.id];await db.set({journals});break
     case 'discard':
+      attention?.abort()
       await db.set({desk:null,notice:null,job:null});await chrome.alarms.clear('focus');break
     default:throw Error('Unknown action.')
   }
 }
-async function goBack(desk){
-  const page=desk.pages[0]
-  if(!page)throw Error('Add your work page to the desk first.')
-  const tab=(await chrome.tabs.query({})).find(t=>t.url===page.url)
-  if(tab){await chrome.tabs.update(tab.id,{active:true});await chrome.windows.update(tab.windowId,{focused:true})}
-  else await chrome.tabs.create({url:page.url})
-  await db.set({notice:null})
+let attention
+async function restart(desk,phase='focus'){
+  if(!desk)throw Error('No active session.')
+  attention?.abort()
+  const updated=interval(desk,now(),phase)
+  await db.set({desk:updated,notice:null})
+  await chrome.alarms.create('focus',{when:updated.end})
+}
+async function goBack(desk,reopen=false,restartTimer=false){
+  const page=startPage(desk)
+  if(!web(page?.url))throw Error('No starting page saved.')
+  const tabs=await chrome.tabs.query({})
+  let tab=tabs.find(t=>t.id===page.tabId&&t.url===page.url)||tabs.find(t=>t.url===page.url)
+  if(!tab&&!reopen)throw Error('Starting page closed')
+  if(tab){
+    await chrome.tabs.update(tab.id,{active:true})
+    await chrome.windows.update(tab.windowId,{focused:true})
+  }else tab=await chrome.tabs.create({url:page.url})
+  desk.origin={...page,tabId:tab.id}
+  desk.pages=desk.pages.map(p=>p.url===page.url?{...p,tabId:tab.id}:p)
+  if(restartTimer)await restart(desk)
+  else await db.set({desk,notice:null})
 }
 chrome.runtime.onMessage.addListener((m,sender,reply)=>{
   if(!sender.url?.startsWith(chrome.runtime.getURL('')))return
   serial(()=>handle(m)).then(value=>{reply({value});badge()},e=>reply({error:e.message}))
   return true
 })
-chrome.alarms.onAlarm.addListener(async a=>{
-  if(a.name==='focus'){
-    await badge()
-    const tab=await active()
-    if(tab&&(await chrome.windows.get(tab.windowId)).focused)await showWatch(tab,false).catch(()=>{})
+function unavailable(reason){
+  return {verdict:'unavailable',explanation:reason}
+}
+async function evaluatePage(desk,tab,signal){
+  if(!tab||!web(tab.url)||new URL(tab.url).hostname==='mail.google.com')
+    return unavailable('This page is private or unsupported. Choose how to continue.')
+  const key=await localKey()
+  if(!key)return unavailable('Gemini key missing. Choose how to continue.')
+  const {settings={}}=await db.get('settings')
+  let page
+  try{
+    page=await snapshot(tab,true)
+    const current=await active()
+    if(current?.id!==tab.id||current.url!==tab.url)return unavailable('The page changed. Check again on the page you want.')
+  }catch{
+    return unavailable('Page access unavailable. Open the watch on a web page and try again.')
   }
+  signal.throwIfAborted()
+  const context=contextForCheck(desk.intention,page)
+  return assess(context,gemini(key,settings.model||'gemini-3.5-flash-lite',signal))
+}
+async function beginCheck(desk,tab){
+  attention?.abort()
+  const id=crypto.randomUUID()
+  const controller=new AbortController()
+  attention=controller
+  desk.assessment={id,verdict:'pending'}
+  await db.set({desk,notice:null})
+  // The network request must never block Break, Back, Finish or an active errand.
+  evaluatePage(desk,tab,controller.signal)
+    .catch(()=>unavailable('Could not verify this page. Try again or decide manually.'))
+    .then(result=>serial(async()=>{
+      const current=(await db.get('desk')).desk
+      if(current?.assessment?.id!==id||current.phase!=='reminder')return
+      await db.set({desk:{...current,assessment:result}})
+    })).catch(console.error)
+}
+async function deadline(){
+  const {desk}=await db.get('desk')
+  const updated=expire(desk,now())
+  if(!updated){
+    if(desk?.end>now())await chrome.alarms.create('focus',{when:desk.end})
+    return
+  }
+  const tab=await active()
+  const focused=tab&&(await chrome.windows.get(tab.windowId)).focused
+  if(updated.phase==='reminder'&&updated.checkEnabled!==false&&focused&&now()-desk.end<60000){
+    await beginCheck(updated,tab)
+  }else{
+    if(updated.phase==='reminder')updated.assessment=unavailable(updated.checkEnabled===false?'Automatic check off. You can check this page manually.':'No active page at the deadline. Check this page if you like.')
+    await db.set({desk:updated,notice:null})
+  }
+  await badge()
+  if(focused)await showWatch(tab,false).catch(()=>{})
+}
+chrome.alarms.onAlarm.addListener(a=>{
+  if(a.name==='focus')serial(deadline)
 })
 let checkVersion=0
 async function check(t){
@@ -252,7 +328,7 @@ async function check(t){
   const host=web(t.url)?new URL(t.url).hostname:''
   const match=/(^|\.)(mail\.google\.com|reddit\.com|youtube\.com|instagram\.com|x\.com)$/.test(host)
   let notice=null
-  if(match && !desk.pages.some(p=>p.url===t.url) && desk.end>now()){
+  if(match && desk.phase!=='break' && !desk.pages.some(p=>p.url===t.url) && desk.end>now()){
     notice={host,tabId:t.id}
     settings.key=await localKey()
     if(settings.key && host!=='mail.google.com'){
@@ -274,6 +350,19 @@ serial(async()=>{
   const {job,desk,settings}=await db.get(['job','desk','settings'])
   if(settings && 'key' in settings){delete settings.key;await db.set({settings})}
   if(job?.running)await db.set({job:{...job,running:false,error:'Chrome interrupted this errand. Please retry.'}})
-  if(desk?.end>now())await chrome.alarms.create('focus',{when:desk.end})
+  if(desk){
+    if(!desk.phase||(!desk.origin&&desk.pages.length)){
+      desk.origin=startPage(desk)
+      desk.phase??='focus'
+      desk.checkEnabled??=false
+      await db.set({desk})
+    }
+    if(desk.end&&desk.end<=now())await deadline()
+    else if(desk.end)await chrome.alarms.create('focus',{when:desk.end})
+    else if(desk.assessment?.verdict==='pending'){
+      desk.assessment=unavailable('Check interrupted. Try again or choose an action.')
+      await db.set({desk})
+    }
+  }
   await badge()
 })
