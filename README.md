@@ -103,7 +103,7 @@ A valid response can still be wrong. For example, a successful email search allo
 
 ## Running it locally
 
-Follow the [installation and Gmail setup guide](still-point-companion/README.md). Load the `still-point-companion` folder unpacked in Chrome and supply your own Gemini key. Gmail is optional and read-only. To try the loop without Gmail, save a few pages and ask, “Which page on my desk best explains self-attention? Read it and show me the relevant passage.”
+Follow the [installation and Gmail setup guide](still-point-companion/README.md). On first setup, copy [manifest.template.json](still-point-companion/manifest.template.json) to `manifest.json` in the same folder. Load the `still-point-companion` folder unpacked in Chrome and supply your own Gemini key. Git ignores both the local manifest and key file. Gmail is optional and read-only. To try the loop without Gmail, save a few pages and ask, “Which page on my desk best explains self-attention? Read it and show me the relevant passage.”
 
 **What leaves the browser.** The timer check sends Gemini the intention, page title, hostname and up to 4,000 characters of visible text from a supported page. It skips Gmail, forms and editable fields. Optional mid-session nudges use titles on selected sites. An errand sends its question and tool results to Gemini, which can include private page text or email. Chrome stores the Journal and recent activity locally without application-level encryption. Keep the extension folder private because it contains your local key.
 
