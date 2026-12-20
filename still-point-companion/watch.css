@@ -173,7 +173,7 @@ button:disabled { opacity: .52; cursor: default; }
 #minutes{width:14cqw;text-align:center}
 .settings button {border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:1cqw}
 .divider{color:#9e6d30;font-size:1.6cqw}
-input,textarea,select,#drawer button{
+input,textarea,#drawer button{
   color:#533315;background:#fff4d3;border:1px solid #b48a51;border-radius:1.4cqw;
   padding:1.35cqw;font:inherit;min-width:0
 }
@@ -193,7 +193,6 @@ input,textarea,select,#drawer button{
 #drawer .primary{color:#fff3d3;background:linear-gradient(#86532c,#573019)}
 #drawer .quiet{background:none;border:0;font-size:3cqw}
 textarea{display:block;resize:vertical;width:100%;margin:1cqw 0 1.5cqw;min-height:12cqw;font:3.3cqw/1.28 system-ui}
-select{max-width:51%}
 .hint{color:#704c2a;font-size:2.95cqw;margin:1.4cqw 0}
 #nudge button{display:block;width:100%;margin:1.2cqw 0}
 #result,#errands details,.item,#activity{border-top:1px solid #bd9458;padding-top:1.6cqw;margin-top:1.6cqw}
@@ -215,14 +214,12 @@ pre{font-size:3cqw}
 
 /* Each face shares the brass bezel, crown, lid and footer. */
 main{grid-template-rows:10cqw 25cqw 17cqw 9cqw}
-main.editing{grid-template-rows:10cqw 39cqw 9cqw}
+main.editing{grid-template-rows:10cqw 34cqw 9cqw}
 #start{width:66%;align-self:center;display:grid;gap:2cqw;font:600 3.6cqw Georgia}
 #start>label:first-child{text-transform:uppercase;letter-spacing:.11em;font:600 2.9cqw system-ui;color:#805121}
 #start #goal{width:100%;text-align:center;padding:1.8cqw .6cqw}
 #start .row{justify-content:center;gap:2cqw}
 #start .primary{color:#ffefc9;background:linear-gradient(#87552d,#59341c);font:600 3.6cqw Georgia;border:1px solid #794615;border-radius:1.4cqw;padding:1.6cqw 2cqw;cursor:pointer}
-#start .consent{font:3cqw Georgia;display:flex;align-items:center;justify-content:center;gap:.8cqw}
-#checkEnabled{accent-color:#75411c;margin:0}
 #decisions,#rest{display:flex;align-items:center;gap:2.8cqw}
 #decisions .dial-button{width:14.9cqw;height:14.9cqw;font-size:2.8cqw}
 #decisions .dial-icon{font-size:5.7cqw}
@@ -239,3 +236,9 @@ main.drawer-open .settings{visibility:hidden}
 #busy{font-size:3.2cqw}
 #start input{font-size:3.5cqw}
 #deskPanel .item a{min-width:0}
+
+#ask{text-align:center}
+#ask textarea{min-height:22cqw;margin:1cqw 0 2cqw}
+#ask #send{padding:1.8cqw 4cqw}
+#endPanel label{display:block;text-align:left;font:600 3.2cqw Georgia}
+#endPanel textarea{margin:.6cqw 0 1.25cqw}

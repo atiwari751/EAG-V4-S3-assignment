@@ -55,3 +55,37 @@ test('Google Search output requires sources',async t=>{
   t.mock.method(globalThis,'fetch',async()=>Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:'no source'}]}}]}))
   await assert.rejects(gemini('fake','demo',signal)('test',[],true),/sources/)
 })
+test('mixed errand can combine web, Gmail and calculation without returning private text to search',async()=>{
+  const actions=[
+    {tool:'search_web',args:{query:'GPU market price'}},
+    {tool:'search_emails',args:{query:'subject:GPU'}},
+    {tool:'read_email',args:{messageId:'abc'}},
+    {tool:'search_web',args:{query:'private offer'}},
+    {tool:'calculate',args:{expression:'20-15'}},
+    {final:'Difference is 5'}
+  ]
+  const executed=[]
+  let trace
+  const answer=await loop({question:'Compare GPU quote from Gmail with current prices',intention:'Study',signal,
+    allowed:['search_web','search_emails','read_email','calculate'],
+    ask:async()=>JSON.stringify(actions.shift()),
+    execute:async name=>{executed.push(name);return {ok:true}},
+    update:async events=>{trace=events}})
+  assert.deepEqual(executed,['search_web','search_emails','read_email','calculate'])
+  assert.match(trace[3].result.error,/private access/)
+  assert.equal(answer,'Difference is 5')
+})
+test('desk reads lock public search and disconnected mail cannot execute',async()=>{
+  const actions=[
+    {tool:'search_web',args:{query:'name@example.com'}},
+    {tool:'get_session_tabs',args:{}},
+    {tool:'search_web',args:{query:'private page title'}},
+    {tool:'search_emails',args:{query:'subject:project'}}
+  ]
+  const calls=[]
+  const answer=await loop({signal,question:'Check mail',intention:'Study',allowed:['search_web','get_session_tabs'],
+    ask:async()=>JSON.stringify(actions.shift()),update:async()=>{},
+    execute:async name=>{calls.push(name);return []}})
+  assert.deepEqual(calls,['get_session_tabs'])
+  assert.match(answer,/Connect Gmail/)
+})

@@ -11,9 +11,9 @@ An unpacked Chrome extension for one person. The original Still Point Agent is s
 
 ## Timer and attention checks
 
-**Check page with Gemini at zero** is checked when starting a new session. Clear it for timer-only reminders. The setting follows that session when restored. The check sends the intention, title, hostname and up to 4,000 characters of visible page text to Gemini. Forms and editable fields are skipped. Visible content may still be sensitive. Gmail is excluded from automatic page checks. Mid-session nudges are a separate preference.
+Every focus interval triggers an attention check, including restored sessions. The check sends the intention, title, hostname and up to 4,000 characters of visible page text to Gemini. Forms and editable fields are skipped. Visible content may still be sensitive. Gmail is excluded from automatic page checks. Mid-session nudges are a separate preference.
 
-To see the sliding reminder on other sites, use **Settings → Allow page access**. Without that permission the watch can only descend on pages Chrome allows. If the badge says END, click the toolbar watch on an ordinary web page and use **Check this page** if needed. Chrome-internal tabs cannot display the overlay. Late reminders after sleep skip automatic page reading.
+To see the sliding reminder on other sites, use **Settings → Allow page access**. Without that permission the watch can only descend on pages Chrome allows. If the badge says END, click the toolbar watch on an ordinary web page and use **Check this page** if needed. Chrome-internal tabs cannot display the overlay. If Chrome wakes late, the check uses the active page at wake time. Without a focused window, the session waits for a manual check.
 
 At zero, the watch highlights Continue for an aligned page or Back for a detour. Ambiguous results leave the choice open. Closing the watch leaves the session at zero. Ask and Journal stay available.
 
@@ -41,20 +41,20 @@ cd "/Users/adityatiwari/EAG V4/Session 3/still-point-companion"
 
 ## Try these flows
 
-- **Desk & math** — Ask “Calculate exp(0)+exp(1)+exp(1)+exp(2)+exp(3)+exp(5). Then use a second calculation to divide the result by 6.” Expand Agent activity and each step. The agent chooses its own calls. Each model turn receives the complete earlier questions, responses, calls and results for that errand.
-- **Web & math** — With a public intention, ask “Find the official PyTorch scaled dot product attention documentation and give me the source.” Search uses [Gemini Google Search grounding](https://ai.google.dev/gemini-api/docs/google-search). Follow the source links to verify.
-- **Gmail only** — Ask “Search for subject:assignment, then read the newest matching email and give me the notebook link.” Up to five hits. Plain text only, or a snippet for HTML-only messages. No attachment reading, sending or mailbox changes. A source link uses the first Gmail web account.
+- **Calculation** — Ask “Calculate exp(0)+exp(1)+exp(1)+exp(2)+exp(3)+exp(5). Then use a second calculation to divide the result by 6.” Expand Agent activity and each step. The agent chooses its own calls. Each model turn receives the complete earlier questions, responses, calls and results for that errand.
+- **Public search** — With a public intention, ask “Find the official PyTorch scaled dot product attention documentation and give me the source.” Search uses [Gemini Google Search grounding](https://ai.google.dev/gemini-api/docs/google-search). Follow the source links to verify.
+- **Gmail** — Ask “Search for subject:assignment, then read the newest matching email and give me the notebook link.” Up to five hits. Plain text only, or a snippet for HTML-only messages. No attachment reading, sending or mailbox changes. A source link uses the first Gmail web account.
 - Sending an errand retracts the watch. A check badge signals completion or failure. Reopen for the answer and expandable trace. One errand runs at a time. Activity is kept for the latest errand until you finish or discard. Chrome may suspend work, in which case retry.
-- **Finish** — Write your own note or ask Gemini to draft one from titles, the previous next step and recent errands. Check it before saving. Enter a next step. Save opens **Journal**. Close the work tabs and choose **Restore desk**. Existing matching tabs in this window are reused. Revisiting a saved session updates the same entry on the next save.
+- **Finish** — Write an optional note and enter a next step. Save opens **Journal**. Close the work tabs and choose **Restore desk**. Existing matching tabs in this window are reused. Revisiting a saved session updates the same entry on the next save.
 - The timer sets an END badge and lowers the watch on the active web page if Chrome has permission. The optional ? badge offers to fetch, save a detour in Journal and return, or stay. It never blocks navigation. Scroll restoration depends on page access and loading behavior. Forms, live app state, PDF locations and unsaved edits are not captured.
 
 ## Data and boundaries
 
 Keep this personal. Settings, page URLs (including query strings), notes, activity and results are stored unencrypted in this Chrome profile. Avoid saving sensitive URLs. Delete journal entries and remove saved links from Journal. Discard clears the active desk, not older saved entries.
 
-Gemini receives the intention, question and tool results. Desk mode can send listed page titles, up to 6,000 characters of rendered page text per read and recent non-mail results. Gmail mode sends matching message metadata and snippets and up to 5,500 characters per read. Web mode only has public search and math. Do not include private data in the intention or web request. Drafting notes includes recent Gmail errands. Optional mid-session nudges send the intention, host and title on supported distraction sites except Gmail. Decline those options if inappropriate.
+Gemini receives the intention, question and tool results. Desk tools can send listed page titles, up to 6,000 characters of rendered page text per read and recent non-mail results. Gmail tools send matching message metadata and snippets and up to 5,500 characters per read. Ask selects its own tools. Public search runs before private tools. Once desk or Gmail tools run, further web searches are blocked for that errand. Do not include private data in the intention or web request. Optional mid-session nudges send the intention, host and title on supported distraction sites except Gmail. Mid-session nudges are optional.
 
-Seven tools are model-selectable across the three modes. Saving, loading and restoring are three additional user-controlled tools. No raw model output runs as code. The activity view shows action labels, arguments, returned data and errors. The agent stops after nine turns.
+The model chooses from five tools plus two Gmail tools when connected. Saving, loading and restoring are three additional user-controlled tools. No raw model output runs as code. The activity view shows action labels, arguments, returned data and errors. The agent stops after nine turns.
 
 ## Offline tests
 

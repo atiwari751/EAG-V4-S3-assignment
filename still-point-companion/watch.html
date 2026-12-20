@@ -12,7 +12,6 @@
 <input id="goal" maxlength="250" required placeholder="What deserves your attention?">
 <div class="row"><label><input id="minutes" type="number" min="1" max="240" value="30" required> min</label>
 <button class="primary">Begin session</button></div>
-<label class="consent"><input id="checkEnabled" title="Send the active page title, hostname and up to 4,000 characters of visible text to Gemini when time runs out" type="checkbox" checked> Check page with Gemini at zero</label>
 </form>
 <div id="face" hidden>
 <section class="reading">
@@ -42,9 +41,8 @@
 <div id="nudge" hidden><strong id="offer"></strong><button id="fetch">Ask instead</button><button id="later">Save & return</button><button id="dismiss">Stay here</button></div>
 <section id="askPanel">
 <form id="ask">
-<textarea aria-label="Errand" id="question" required maxlength="1300" placeholder="What can I fetch or calculate for you?"></textarea>
-<div class="row"><select id="mode" aria-label="Errand scope"><option value="desk">Desk & math</option><option value="web">Web & math</option><option value="mail">Gmail only</option></select><button class="primary" id="send">Send errand</button></div>
-<p class="hint" id="scope"></p>
+<textarea aria-label="Errand" id="question" required maxlength="1300" placeholder="What can I help with?"></textarea>
+<button class="primary" id="send">Send errand</button>
 </form>
 <article id="result" hidden>
 <small id="status" role="status"></small><p id="request"></p><div id="answer"></div><div id="sources"></div>
@@ -58,9 +56,8 @@
 </section>
 <section id="endPanel" hidden>
 <div id="busy" hidden>Errand in progress <button id="stopJob">Cancel errand</button></div>
-<button id="prepare">Draft with Gemini</button>
-<label><textarea aria-label="Where you stopped" placeholder="Where you stopped" rows="1" id="summary" maxlength="3500"></textarea></label>
-<label><textarea aria-label="Next step" rows="1" id="next" maxlength="1500" placeholder="Next step…"></textarea></label>
+<label>Where you stopped<textarea aria-label="Where you stopped" placeholder="Optional note" rows="1" id="summary" maxlength="3500"></textarea></label>
+<label>Next step<textarea aria-label="Next step" rows="1" id="next" maxlength="1500" placeholder="What will you do first?"></textarea></label>
 <div class="row"><button id="extend">Restart timer</button><button class="primary" id="save">Save & finish</button></div>
 <button id="discard" class="quiet">Discard current session</button>
 </section>

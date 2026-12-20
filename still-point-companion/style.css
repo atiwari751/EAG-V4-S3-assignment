@@ -60,3 +60,6 @@ header span{font:600 12px system-ui;text-transform:uppercase;letter-spacing:.17e
 #sheet .item{border:none;padding:1px 0}
 #sheet .resume{margin-bottom:16px}
 #sheet #shelf{margin-top:9px}
+
+#feedback:empty{display:none}
+#feedback{overflow-wrap:anywhere;background:#eee0c6;padding:12px;border-left:3px solid var(--gold)}

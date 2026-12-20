@@ -9,7 +9,7 @@ function section(name,count,open=false){
 }
 async function show(id){
   selected=id
-  const record=await call('load_session',{id})
+  const [record,{desk}]=await Promise.all([call('load_session',{id}),chrome.storage.local.get('desk')])
   if(!record||id!==selected)return
   for(const button of $('entries').children)button.classList.toggle('selected',button.dataset.id===id)
   const sheet=$('sheet'),pages=el('div'),tasks=el('div')
@@ -20,7 +20,20 @@ async function show(id){
     catch(e){restore.disabled=false;throw e}
   })
   const del=el('button','Delete entry','quiet')
-  del.onclick=run(async()=>{if(confirm('Delete this journal entry and its saved errands?'))await call('delete',{id})})
+  const active=desk?.id===id
+  if(active){
+    restore.disabled=del.disabled=true
+    restore.textContent='Session running · open the watch'
+    del.textContent='Finish or discard the active session before deleting'
+  }
+  del.onclick=run(async()=>{
+    if(!confirm('Delete “'+record.intention+'” saved '+date(record.saved)+' and its errands?'))return
+    del.disabled=true
+    try{
+      const remaining=await call('delete',{id})
+      $('feedback').textContent='Deleted “'+record.intention+'”. '+(remaining?'Showing another entry · '+remaining+' remaining.':'Your journal is empty.')
+    }finally{del.disabled=false}
+  })
   list(pages,record.pages)
   const reading=section('Reading desk',record.pages.length,true)
   reading.append(pages)
@@ -33,6 +46,7 @@ async function show(id){
     el('small','Next step'),el('p',record.next,'next'),restore,reading,results,$('shelf'),del)
 }
 async function render(){
+  $('error').textContent=''
   const {journals={},later=[]}=await chrome.storage.local.get(['journals','later'])
   const records=Object.values(journals).sort((a,b)=>b.saved-a.saved)
   $('entries').replaceChildren()
@@ -40,7 +54,7 @@ async function render(){
     const button=el('button',record.intention)
     button.append(el('span',date(record.saved)))
     button.dataset.id=record.id
-    button.onclick=run(()=>show(record.id))
+    button.onclick=run(()=>{$('feedback').textContent='';return show(record.id)})
     $('entries').append(button)
   }
   $('shelf').hidden=!later.length

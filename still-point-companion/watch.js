@@ -121,7 +121,7 @@ async function render(){
     else if(view==='ask')call('read')
   }
   $('busy').hidden=!job?.running
-  $('save').disabled=$('prepare').disabled=!!job?.running
+  $('save').disabled=!!job?.running
   displayJob()
   list($('pages'),desk.pages,p=>call('remove',{url:p.url}))
   errands($('errands'),desk.errands)
@@ -137,7 +137,7 @@ function action(fn){
     }
   })
 }
-$('start').onsubmit=action(()=>call('start',{intention:$('goal').value,minutes:Number($('minutes').value),checkEnabled:$('checkEnabled').checked}))
+$('start').onsubmit=action(()=>call('start',{intention:$('goal').value,minutes:Number($('minutes').value)}))
 $('pause').onclick=action(()=>call('break'))
 $('continue').onclick=$('resume').onclick=action(()=>call('extend'))
 $('retryCheck').onclick=action(()=>call('retry-check'))
@@ -161,10 +161,8 @@ $('later').onclick=action(()=>returnToPage('later',false))
 $('noReopen').onclick=()=>panel(pendingReturn.from)
 $('yesReopen').onclick=action(()=>returnToPage(pendingReturn.type,pendingReturn.restart,true))
 for(const k of ['desk','ask','end'])$(k+'Tab').onclick=()=>panel(k)
-$('mode').onchange=()=>{$('scope').textContent={desk:'Gemini can read saved pages and recent errand results.',web:'Only public web search and math. Use a public intention and question.',mail:'Gmail results go to Gemini. No web search.'}[$('mode').value]}
-$('mode').onchange()
 $('ask').onsubmit=run(async()=>{
-  await call('ask',{question:$('question').value,mail:$('mode').value==='mail',publicSearch:$('mode').value==='web'})
+  await call('ask',{question:$('question').value})
   $('question').value=''
   await closeWatch()
 })
@@ -173,14 +171,7 @@ for(const k of ['add','cancel','dismiss','extend'])$(k).onclick=run(async()=>{
   if(k==='extend'||k==='dismiss')panel('')
 
 })
-$('fetch').onclick=run(async()=>{panel('ask');showAnswer(false);$('mode').value=$('offer').textContent.includes('mail.google.com')?'mail':'web';$('mode').onchange();$('question').focus();await call('dismiss')})
-$('prepare').onclick=run(async()=>{
-  $('prepare').disabled=true
-  try{
-    const draft=await call('prepare')
-    $('summary').value=draft.summary;$('next').value=draft.next
-  }finally{$('prepare').disabled=false}
-})
+$('fetch').onclick=run(async()=>{panel('ask');showAnswer(false);$('question').focus();await call('dismiss')})
 $('save').onclick=run(async()=>{
   if(!$('next').value.trim())throw Error('Leave yourself a next step before saving.')
   await call('save_session',{next:$('next').value.trim(),summary:$('summary').value})
