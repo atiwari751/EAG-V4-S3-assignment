@@ -2,10 +2,10 @@
 
 An unpacked Chrome extension for one person. The original Still Point Agent is separate. No calendar, build step, backend or package installation.
 
-## First run on this Mac
+## First run
 
 1. Open `chrome://extensions` in Chrome, enable **Developer mode**, choose **Load unpacked**, and select the **still-point-companion** directory containing manifest.json. Pin **Still Point • Companion**. Disable the old version during testing to avoid overlapping reminders.
-2. Click the toolbar icon on an ordinary web page to lower the watch. Click again, press Escape on the page or use × to retract it. Chrome-internal pages open Journal instead. Gemini reads the private, Git-ignored gemini-key.txt from this folder. Reload after replacing the file. The default is [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite). Use a model supporting structured JSON and Google Search. Requests can cost money. Keep the folder private. Anyone with a copy can read the key.
+2. Click the toolbar icon on an ordinary web page to lower the watch. Click again, press Escape on the page or use × to retract it. Chrome-internal pages open Journal instead. Create `gemini-key.txt` in this folder and put your Gemini API key on one line. Git ignores this file. Reload after replacing the file. The default is [Gemini 3.5 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite). Use a model supporting structured JSON and Google Search. Requests can cost money. Keep the folder private. Anyone with a copy can read the key.
 3. Optional **Allow page access** enables cross-tab reading and scroll capture/restoration. Leave it off to limit access to pages granted through the toolbar. Optional mid-session nudges show a ? on the extension icon. Pin it to see badges.
 4. Start a session on the page you want to keep. Use **Desk → + Current page** for each additional page. Back remembers the page where you began, even when you add or remove desk pages. For entries from the previous version the oldest remaining page is used.
 
@@ -26,15 +26,14 @@ At zero, the watch highlights Continue for an aligned page or Back for a detour.
 
 The two Gmail tools use the actual [Gmail API](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list) via [Chrome Identity](https://developer.chrome.com/docs/extensions/how-to/integrate/oauth). No Gmail password, OAuth client secret or refresh token goes into the project.
 
-1. Load the extension first. Copy the extension ID shown under **Settings → Gmail**. Keep the directory in place so the unpacked ID stays the same.
+1. Load the extension first. Copy the extension ID from `chrome://extensions`. The OAuth client in the checked-in manifest belongs to the original installation. Register your own client for your unpacked ID. Keep the directory in place so the unpacked ID stays the same.
 2. In [Google Cloud Console](https://console.cloud.google.com/apis/library/gmail.googleapis.com), create or select a project and enable Gmail API.
 3. In **Google Auth Platform**, complete Branding and Audience. For a personal external app in Testing, add the Google account you use in Chrome to Test users. Add `https://www.googleapis.com/auth/gmail.readonly` under Data Access.
 4. Under [Clients](https://console.cloud.google.com/auth/clients), create an OAuth client of type **Chrome Extension** using that extension ID. Copy its client ID ending in `.apps.googleusercontent.com`.
-5. In Terminal run these commands, replacing the example client ID with yours. The helper only adds the client ID and read-only scope to this extension's manifest.
+5. From the repository root, run the following with Node.js installed, replacing the example client ID with yours. The helper only adds the client ID and read-only scope to this extension's manifest.
 
 ```sh
-cd "/Users/adityatiwari/EAG V4/Session 3/still-point-companion"
-"/Applications/ChatGPT.app/Contents/Resources/node" configure-gmail.mjs "YOUR_CLIENT_ID.apps.googleusercontent.com"
+node still-point-companion/configure-gmail.mjs "YOUR_CLIENT_ID.apps.googleusercontent.com"
 ```
 
 6. Reload the extension at `chrome://extensions`, reopen Settings, choose **Connect Gmail** and approve the read-only grant. Use a signed-in Chrome profile. If blocked, check that the test user, Chrome account and client extension ID match. If access expires, disconnect and reconnect. To revoke the grant completely, use [Google Account connections](https://myaccount.google.com/connections).
@@ -68,4 +67,4 @@ Each model turn receives a responseJsonSchema for the currently available action
 node --test tests/*.mjs
 ```
 
-Use the same Node executable as above if node is unavailable in Terminal. Tests use sample API responses and require no credentials.
+Tests use sample API responses and require no credentials.
