@@ -41,7 +41,7 @@ cd "/Users/adityatiwari/EAG V4/Session 3/still-point-companion"
 
 ## Try these flows
 
-- **Calculation** — Ask “Calculate exp(0)+exp(1)+exp(1)+exp(2)+exp(3)+exp(5). Then use a second calculation to divide the result by 6.” Expand Agent activity and each step. The agent chooses its own calls. Each model turn receives the complete earlier questions, responses, calls and results for that errand.
+- **Reading desk** — Ask “List my saved pages, read the most relevant one and explain how it helps with my intention.” Expand Agent activity and each step. The agent chooses its own calls. Each model turn receives the complete earlier questions, responses, calls and results for that errand.
 - **Public search** — With a public intention, ask “Find the official PyTorch scaled dot product attention documentation and give me the source.” Search uses [Gemini Google Search grounding](https://ai.google.dev/gemini-api/docs/google-search). Follow the source links to verify.
 - **Gmail** — Ask “Search for subject:assignment, then read the newest matching email and give me the notebook link.” Up to five hits. Plain text only, or a snippet for HTML-only messages. No attachment reading, sending or mailbox changes. A source link uses the first Gmail web account.
 - Sending an errand retracts the watch. A check badge signals completion or failure. Reopen for the answer and expandable trace. One errand runs at a time. Activity is kept for the latest errand until you finish or discard. Chrome may suspend work, in which case retry.
@@ -54,7 +54,13 @@ Keep this personal. Settings, page URLs (including query strings), notes, activi
 
 Gemini receives the intention, question and tool results. Desk tools can send listed page titles, up to 6,000 characters of rendered page text per read and recent non-mail results. Gmail tools send matching message metadata and snippets and up to 5,500 characters per read. Ask selects its own tools. Public search runs before private tools. Once desk or Gmail tools run, further web searches are blocked for that errand. Do not include private data in the intention or web request. Optional mid-session nudges send the intention, host and title on supported distraction sites except Gmail. Mid-session nudges are optional.
 
-The model chooses from five tools plus two Gmail tools when connected. Saving, loading and restoring are three additional user-controlled tools. No raw model output runs as code. The activity view shows action labels, arguments, returned data and errors. The agent stops after nine turns.
+The model chooses from four tools plus two Gmail tools when connected. Saving, loading and restoring are three additional user-controlled tools. No raw model output runs as code. The activity view shows action labels, arguments, returned data and errors. The agent stops after nine turns.
+
+## Validation
+
+The nine tool definitions in schemas.js include strict input and success-result schemas. The agent chooses among search_web, get_session_tabs, read_page, get_errand_history and, when connected, search_emails and read_email. Only user actions can invoke save_session, load_session or restore_workspace.
+
+Each model turn receives a responseJsonSchema for the currently available actions. Tool calls require a name, matching args and a short purpose. The alternative final response becomes available only after a valid result. Private calls close public search. The local checker rejects unknown keys, missing fields, invalid types, out-of-range values and unsafe source URLs. It also applies string constraints not sent to the provider. The agent receives corrective errors instead of malformed tool results. Validation checks structure and consistency, not factual accuracy.
 
 ## Offline tests
 

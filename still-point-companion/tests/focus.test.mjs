@@ -46,3 +46,10 @@ test('weak context is valid, fabricated evidence triggers a single correction',a
   const uncertain=await assess(context,async()=>JSON.stringify({verdict:'insufficient_context',explanation:'Cannot tell.',evidence:''}))
   assert.equal(uncertain.verdict,'insufficient_context')
 })
+test('assessment rejects extra fields, missing evidence and contradictory evidence',async()=>{
+  const context={intention:'Learn',title:'Topic',host:'example.com',text:'Sample'}
+  const valid={verdict:'insufficient_context',explanation:'No connection yet.',evidence:''}
+  for(const invalid of [{...valid,extra:1},{...valid,evidence:undefined},{...valid,evidence:'Topic'}]){
+    await assert.rejects(assess(context,async()=>JSON.stringify(invalid)))
+  }
+})

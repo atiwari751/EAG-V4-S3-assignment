@@ -1,3 +1,4 @@
+import {assessmentSchema,check} from './schemas.js'
 // All deadlines are absolute so suspension of the worker cannot extend a timer.
 export function interval(desk, now, phase='focus'){
   const minutes=phase==='break'?2:desk.minutes
@@ -27,11 +28,10 @@ Return only JSON {"verdict":"aligned"|"possibly_related"|"detour"|"insufficient_
 If evidence is weak choose insufficient_context and use empty evidence. Do not assume progress or give instructions.`
   const history=[{role:'user',parts:[{text:JSON.stringify(context)}]}]
   for(let attempt=0;attempt<2;attempt++){
-    const raw=await ask(instruction,history)
+    const raw=await ask(instruction,history,{schema:assessmentSchema})
     try{
-      const {verdict,explanation,evidence}=JSON.parse(raw)
-      if(!['aligned','possibly_related','detour','insufficient_context'].includes(verdict))throw Error('Unknown verdict')
-      if(typeof explanation!=='string'||!explanation.trim()||explanation.length>110)throw Error('Use 1–110 characters for explanation')
+      const {verdict,explanation,evidence}=check(assessmentSchema,JSON.parse(raw))
+      if(verdict==='insufficient_context'&&evidence!=='')throw Error('Use empty evidence for insufficient context')
       if(verdict!=='insufficient_context'&&
         (typeof evidence!=='string'||evidence.trim().length<3||evidence.length>160||
          ![context.title,context.host,context.text].some(s=>s.toLowerCase().includes(evidence.toLowerCase()))))
