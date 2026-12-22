@@ -49,7 +49,13 @@ For the notebook request, a typical run takes three turns. The exact path depend
 
 Each turn includes the original question, the intention, every earlier model response and each tool result or corrective error from this errand. The [agent loop](still-point-companion/core.js) rebuilds the list of available actions on every turn. Once a desk or Gmail tool runs, public search is disabled for the rest of that errand. For a comparison involving public and private information, the public lookup has to happen first.
 
-The [background worker](still-point-companion/worker.js) runs one errand at a time. You can close the watch without cancelling it, reopen it to inspect the steps or cancel the errand yourself. The latest trace includes the action labels, arguments, results and errors. The Journal keeps completed answers and sources.
+The [background worker](still-point-companion/worker.js) runs one errand at a time. You can close the watch without cancelling it or reopen it to stop the errand.
+
+### Agent activity and observability
+
+Open **Ask → Agent activity** in the watch to inspect the latest errand, even while it runs. Expand a step to see the tool name, its purpose, the arguments it received and the result or error it returned. If the agent retries, the next attempt appears as a separate step.
+
+Still Point logs these steps locally in your Chrome profile. A new errand replaces the log. Saving or discarding the session clears it. The Journal keeps completed questions, answers and sources.
 
 ### Four validation checkpoints
 
